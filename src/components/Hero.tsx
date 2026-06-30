@@ -13,11 +13,11 @@ export default function Hero() {
           Preserve, discover, collaborate, and reuse. CampusCode brings students, faculty, and administrators together to build a permanent digital repository of innovation.
         </p>
         <div className="flex flex-col sm:flex-row justify-center gap-4">
-          <Link to="/dashboard" className="flex items-center justify-center gap-2 bg-indigo-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition text-sm shadow-sm">
+          <Link to="/register" className="flex items-center justify-center gap-2 bg-primary-600 text-white px-8 py-3 rounded-button font-semibold hover:bg-primary-700 transition text-sm shadow-sm">
             <Upload className="w-5 h-5" />
             Upload Project
           </Link>
-          <Link to="/dashboard" className="flex items-center justify-center gap-2 bg-white text-slate-600 px-8 py-3 rounded-lg font-semibold hover:bg-slate-50 border border-[#e5e7eb] transition text-sm shadow-sm">
+          <Link to="/explore" className="flex items-center justify-center gap-2 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 px-8 py-3 rounded-button font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition text-sm shadow-sm">
             <Search className="w-5 h-5" />
             Explore Repository
           </Link>

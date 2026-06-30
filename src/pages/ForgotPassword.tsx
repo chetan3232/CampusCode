@@ -1,0 +1,75 @@
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { Input } from "../components/Input";
+import { Button } from "../components/Button";
+import { Alert } from "../components/Alert";
+
+export default function ForgotPassword() {
+  const [email, setEmail] = useState("");
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (!email) {
+      setError("Please enter your email address.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    setTimeout(() => {
+      setIsLoading(false);
+      setSuccess("If this email is registered, we have sent a password reset link to it.");
+    }, 1200);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md flex flex-col items-center">
+        <Link to="/" className="text-3xl font-extrabold text-primary-600 dark:text-primary-500 tracking-tight flex items-center gap-1.5 mb-6">
+          <span className="font-mono text-2xl">&lt;/&gt;</span> CampusCode
+        </Link>
+        <h2 className="text-center text-3xl font-bold text-slate-900 dark:text-white">
+          Reset your password
+        </h2>
+        <p className="mt-2 text-center text-sm text-slate-600 dark:text-slate-400">
+          Enter your email and we'll send you a link to reset your password.
+        </p>
+      </div>
+
+      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-white dark:bg-slate-900 py-8 px-4 border border-slate-200/60 dark:border-slate-800/80 shadow-md sm:rounded-card sm:px-10">
+          {error && <Alert type="error" message={error} className="mb-5" onClose={() => setError("")} />}
+          {success && <Alert type="success" message={success} className="mb-5" onClose={() => setSuccess("")} />}
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <Input
+              id="email"
+              type="email"
+              label="College Email Address"
+              placeholder="you@college.edu"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+
+            <Button type="submit" variant="primary" className="w-full py-3" isLoading={isLoading}>
+              Send Reset Link
+            </Button>
+          </form>
+
+          <div className="mt-6 text-center text-xs font-semibold">
+            <Link to="/login" className="text-primary-600 hover:text-primary-500 dark:text-primary-400">
+              Return to Sign In
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

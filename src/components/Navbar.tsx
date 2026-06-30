@@ -19,8 +19,8 @@ export default function Navbar() {
             <a href="#repository" className="text-slate-600 hover:text-indigo-600 font-medium text-sm transition-colors">Explore</a>
           </div>
           <div className="hidden md:flex space-x-4">
-            <Link to="/dashboard" className="text-slate-600 hover:text-[#111827] font-semibold text-sm transition-colors">Log in</Link>
-            <Link to="/dashboard" className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition shadow-sm">
+            <Link to="/login" className="text-slate-600 dark:text-slate-300 hover:text-[#111827] dark:hover:text-white font-semibold text-sm transition-colors py-2">Log in</Link>
+            <Link to="/register" className="bg-primary-600 text-white px-4 py-2 rounded-button text-sm font-semibold hover:bg-primary-700 transition shadow-sm">
               Get Started
             </Link>
           </div>
