@@ -1,15 +1,18 @@
 import { Router } from "express";
-import { getProjectById, getProjects } from "../controllers/project.controller";
+import { getProjects, getProjectById, createProject, updateProject, deleteProject } from "../controllers/project.controller";
+import { authenticateToken, optionalAuthenticateToken } from "../middlewares/auth.middleware";
 
 const projectRouter = Router();
 
 // @ts-ignore
-projectRouter.get("/", getProjects);
+projectRouter.get("/", optionalAuthenticateToken, getProjects);
 // @ts-ignore
-projectRouter.get("/:id", getProjectById);
-
-projectRouter.post("/", (req, res) => {
-  res.json({ message: "Create project" });
-});
+projectRouter.get("/:id", optionalAuthenticateToken, getProjectById);
+// @ts-ignore
+projectRouter.post("/", authenticateToken, createProject);
+// @ts-ignore
+projectRouter.put("/:id", authenticateToken, updateProject);
+// @ts-ignore
+projectRouter.delete("/:id", authenticateToken, deleteProject);
 
 export default projectRouter;

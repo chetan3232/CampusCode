@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { login, register } from "../controllers/auth.controller";
+import { register, login, logout, verifyEmail, forgotPassword, resetPassword } from "../controllers/auth.controller";
 
 const authRouter = Router();
 
@@ -7,9 +7,13 @@ const authRouter = Router();
 authRouter.post("/register", register);
 // @ts-ignore
 authRouter.post("/login", login);
-
-authRouter.post("/logout", (req, res) => {
-  res.json({ message: "Logout endpoint" });
-});
+// @ts-ignore
+authRouter.post("/verify-email", verifyEmail);
+// @ts-ignore
+authRouter.post("/forgot-password", forgotPassword);
+// @ts-ignore
+authRouter.post("/reset-password", resetPassword);
+// @ts-ignore
+authRouter.post("/logout", logout);
 
 export default authRouter;
