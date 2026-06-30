@@ -1,0 +1,30 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Supabase
+supabase/.branches/
+supabase/.temp/
+supabase/functions/.env
+
+# Prisma/SQLite
+*.db
+*.db-journal
+
+# Antigravity/Agent Skills
+.agents/
+skills-lock.json
+
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

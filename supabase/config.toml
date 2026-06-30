@@ -1,0 +1,4 @@
+project_id = "campus-code-project"
+
+[functions.todos]
+verify_jwt = true

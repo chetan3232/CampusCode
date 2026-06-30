@@ -1,0 +1,337 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String             @id @default(uuid())
+  fullName            String             @map("full_name")
+  email               String             @unique
+  passwordHash        String             @map("password_hash")
+  enrollmentNo        String?            @unique @map("enrollment_no")
+  role                Role               @default(STUDENT)
+  branchId            String?            @map("branch_id")
+  semester            Int?
+  profileImage        String?            @map("profile_image")
+  bio                 String?
+  githubUrl           String?            @map("github_url")
+  linkedinUrl         String?            @map("linkedin_url")
+  portfolioUrl        String?            @map("portfolio_url")
+  isVerified          Boolean            @default(false) @map("is_verified")
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+  
+  branch              Branch?            @relation(fields: [branchId], references: [id])
+  faculty             Faculty?
+  ownedProjects       Project[]          @relation("ProjectOwner")
+  projectMemberships  ProjectMember[]
+  comments            Comment[]
+  likes               Like[]
+  bookmarks           Bookmark[]
+  downloads           Download[]
+  notifications       Notification[]
+  activityLogs        ActivityLog[]
+  passwordResetTokens PasswordResetToken[]
+  emailVerifications  EmailVerification[]
+
+  @@map("users")
+}
+
+enum Role {
+  STUDENT
+  FACULTY
+  ADMIN
+}
+
+model Branch {
+  id         String   @id @default(uuid())
+  name       String
+  shortName  String   @map("short_name")
+  department String
+  createdAt  DateTime @default(now()) @map("created_at")
+  
+  users      User[]
+  projects   Project[]
+
+  @@map("branches")
+}
+
+model Faculty {
+  id          String   @id @default(uuid())
+  userId      String   @unique @map("user_id")
+  employeeId  String   @unique @map("employee_id")
+  designation String
+  department  String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guidedProjects Project[] @relation("ProjectGuide")
+  reviews     Review[]
+
+  @@map("faculty")
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  description String
+  abstract    String?
+  branchId    String   @map("branch_id")
+  semester    Int
+  categoryId  String?  @map("category_id")
+  guideId     String?  @map("guide_id")
+  ownerId     String   @map("owner_id")
+  visibility  Visibility @default(PUBLIC)
+  status      ProjectStatus @default(PENDING)
+  githubUrl   String?  @map("github_url")
+  demoUrl     String?  @map("demo_url")
+  videoUrl    String?  @map("video_url")
+  license     String?
+  version     String   @default("1.0.0")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  branch       Branch         @relation(fields: [branchId], references: [id])
+  category     Category?      @relation(fields: [categoryId], references: [id])
+  guide        Faculty?       @relation("ProjectGuide", fields: [guideId], references: [id])
+  owner        User           @relation("ProjectOwner", fields: [ownerId], references: [id])
+  members      ProjectMember[]
+  files        ProjectFile[]
+  technologies ProjectTechnology[]
+  reviews      Review[]
+  comments     Comment[]
+  likes        Like[]
+  bookmarks    Bookmark[]
+  downloads    Download[]
+
+  @@map("projects")
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+  INSTITUTION
+}
+
+enum ProjectStatus {
+  PENDING
+  REVIEWING
+  APPROVED
+  REJECTED
+}
+
+model ProjectMember {
+  id           String   @id @default(uuid())
+  projectId    String   @map("project_id")
+  studentId    String   @map("student_id")
+  role         String
+  contribution String?
+
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  student      User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("project_members")
+}
+
+model ProjectFile {
+  id         String   @id @default(uuid())
+  projectId  String   @map("project_id")
+  type       FileType
+  fileName   String   @map("file_name")
+  filePath   String   @map("file_path")
+  fileSize   Int      @map("file_size")
+  mimeType   String   @map("mime_type")
+  uploadedAt DateTime @default(now()) @map("uploaded_at")
+
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_files")
+}
+
+enum FileType {
+  ZIP
+  PDF
+  PPT
+  DOC
+  IMAGE
+  OTHER
+}
+
+model Technology {
+  id       String   @id @default(uuid())
+  name     String   @unique
+  icon     String?
+  color    String?
+  
+  projects ProjectTechnology[]
+
+  @@map("technologies")
+}
+
+model ProjectTechnology {
+  projectId    String @map("project_id")
+  technologyId String @map("technology_id")
+
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  technology   Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, technologyId])
+  @@map("project_technologies")
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+
+  projects    Project[]
+
+  @@map("categories")
+}
+
+model Review {
+  id            String   @id @default(uuid())
+  projectId     String   @map("project_id")
+  facultyId     String   @map("faculty_id")
+  rating        Int
+  innovation    Int
+  coding        Int
+  documentation Int
+  ui            Int
+  remarks       String?
+  status        ReviewStatus @default(SUBMITTED)
+  reviewedAt    DateTime @default(now()) @map("reviewed_at")
+
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  faculty       Faculty  @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+}
+
+enum ReviewStatus {
+  DRAFT
+  SUBMITTED
+}
+
+model Comment {
+  id            String   @id @default(uuid())
+  projectId     String   @map("project_id")
+  userId        String   @map("user_id")
+  parentComment String?  @map("parent_comment") // ID of parent comment
+  content       String
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  parent        Comment? @relation("CommentReplies", fields: [parentComment], references: [id])
+  replies       Comment[] @relation("CommentReplies")
+
+  @@map("comments")
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  projectId String   @map("project_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@map("likes")
+}
+
+model Bookmark {
+  id        String   @id @default(uuid())
+  projectId String   @map("project_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@map("bookmarks")
+}
+
+model Download {
+  id           String   @id @default(uuid())
+  projectId    String   @map("project_id")
+  userId       String?  @map("user_id") // Nullable if anonymous downloads are allowed
+  downloadedAt DateTime @default(now()) @map("downloaded_at")
+  ipAddress    String?  @map("ip_address")
+
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("downloads")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  title     String
+  message   String
+  type      String   // E.g., 'SYSTEM', 'REVIEW', 'COMMENT'
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  userId    String?  @map("user_id")
+  action    String
+  entity    String
+  entityId  String   @map("entity_id")
+  ip        String?
+  device    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("activity_logs")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  used      Boolean  @default(false)
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
+}
+
+model EmailVerification {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  otp       String
+  expiresAt DateTime @map("expires_at")
+  verified  Boolean  @default(false)
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verifications")
+}
+
+model SystemSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}

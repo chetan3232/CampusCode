@@ -1,0 +1,6 @@
+{
+  "name": "CampusCode",
+  "description": "College Project Repository & Collaboration Platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
