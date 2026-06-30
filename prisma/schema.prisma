@@ -22,6 +22,7 @@ model User {
   linkedinUrl         String?            @map("linkedin_url")
   portfolioUrl        String?            @map("portfolio_url")
   isVerified          Boolean            @default(false) @map("is_verified")
+  isDisabled          Boolean            @default(false) @map("is_disabled")
   createdAt           DateTime           @default(now()) @map("created_at")
   updatedAt           DateTime           @updatedAt @map("updated_at")
   
@@ -37,6 +38,7 @@ model User {
   activityLogs        ActivityLog[]
   passwordResetTokens PasswordResetToken[]
   emailVerifications  EmailVerification[]
+  refreshTokens       RefreshToken[]
 
   @@map("users")
 }
@@ -334,4 +336,16 @@ model SystemSetting {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("system_settings")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
 }

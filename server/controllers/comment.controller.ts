@@ -151,3 +151,51 @@ export const deleteComment = async (req: AuthRequest, res: Response) => {
     res.status(500).json({ error: "Failed to delete comment" });
   }
 };
+
+export const getComments = async (req: AuthRequest, res: Response) => {
+  try {
+    const { projectId } = req.query;
+    if (!projectId) {
+      return res.status(400).json({ success: false, message: "projectId is required" });
+    }
+
+    const comments = await prisma.comment.findMany({
+      where: { projectId: projectId as string },
+      include: {
+        user: {
+          select: { id: true, fullName: true, profileImage: true }
+        }
+      },
+      orderBy: { createdAt: "asc" }
+    });
+
+    // Structure flat comments into a nested tree
+    const commentMap = new Map<string, any>();
+    const rootComments: any[] = [];
+
+    // Initialize map
+    comments.forEach(c => {
+      commentMap.set(c.id, { ...c, replies: [] });
+    });
+
+    // Populate replies and isolate roots
+    comments.forEach(c => {
+      const mapped = commentMap.get(c.id);
+      if (c.parentComment) {
+        const parent = commentMap.get(c.parentComment);
+        if (parent) {
+          parent.replies.push(mapped);
+        } else {
+          rootComments.push(mapped);
+        }
+      } else {
+        rootComments.push(mapped);
+      }
+    });
+
+    res.json({ success: true, data: rootComments });
+  } catch (error) {
+    console.error("Get Comments Error:", error);
+    res.status(500).json({ success: false, message: "Failed to fetch comments" });
+  }
+};

@@ -21,13 +21,37 @@ export const uploadFile = async (req: AuthRequest, res: Response) => {
     const { projectId } = req.body;
 
     if (!req.file) {
-      return res.status(400).json({ error: "No file was uploaded" });
+      return res.status(400).json({ success: false, message: "No file was uploaded" });
+    }
+
+    const ext = path.extname(req.file.originalname).toLowerCase();
+    const fileType = mapExtensionToFileType(ext);
+    const fileSize = req.file.size;
+
+    // Dynamic size validation as per PRD specifications
+    const limits: Record<string, number> = {
+      ZIP: 500 * 1024 * 1024,   // 500MB
+      PDF: 50 * 1024 * 1024,    // 50MB
+      PPT: 50 * 1024 * 1024,    // 50MB (PPTX)
+      DOC: 50 * 1024 * 1024,    // 50MB (DOCX)
+      IMAGE: 10 * 1024 * 1024,  // 10MB (PNG/JPEG)
+      OTHER: 50 * 1024 * 1024,  // 50MB fallback
+    };
+
+    const maxLimit = limits[fileType] || limits.OTHER;
+
+    if (fileSize > maxLimit) {
+      fs.unlinkSync(req.file.path);
+      return res.status(413).json({
+        success: false,
+        message: `File size too large. Maximum size for ${fileType} files is ${maxLimit / (1024 * 1024)}MB.`
+      });
     }
 
     if (!projectId) {
       // If project ID is missing, clean up the uploaded file to avoid orphaned files
       fs.unlinkSync(req.file.path);
-      return res.status(400).json({ error: "projectId is required" });
+      return res.status(400).json({ success: false, message: "projectId is required" });
     }
 
     // Verify project exists and belongs to the user
@@ -45,8 +69,7 @@ export const uploadFile = async (req: AuthRequest, res: Response) => {
       return res.status(403).json({ error: "You are not authorized to upload files to this project" });
     }
 
-    const ext = path.extname(req.file.originalname);
-    const fileType = mapExtensionToFileType(ext);
+
 
     // Save metadata in database
     // Store relative path for flexibility

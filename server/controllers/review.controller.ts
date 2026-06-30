@@ -1,6 +1,7 @@
 import { Response } from "express";
 import prisma from "../prisma";
 import { AuthRequest } from "../middlewares/auth.middleware";
+import { createAuditLog } from "../middlewares/logger.middleware";
 
 export const getReviews = async (req: AuthRequest, res: Response) => {
   try {
@@ -199,5 +200,45 @@ export const updateReview = async (req: AuthRequest, res: Response) => {
   } catch (error) {
     console.error("Update Review Error:", error);
     res.status(500).json({ error: "Failed to update review" });
+  }
+};
+
+export const deleteReview = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+    const currentUserId = req.user?.id;
+    const currentUserRole = req.user?.role;
+
+    const existingReview = await prisma.review.findUnique({
+      where: { id },
+      include: { faculty: true }
+    });
+
+    if (!existingReview) {
+      return res.status(404).json({ success: false, message: "Review not found" });
+    }
+
+    // Check authorization: only the reviewer faculty or admin can delete
+    if (existingReview.faculty.userId !== currentUserId && currentUserRole !== "ADMIN") {
+      return res.status(403).json({ success: false, message: "You are not authorized to delete this review" });
+    }
+
+    await prisma.review.delete({
+      where: { id }
+    });
+
+    createAuditLog(
+      currentUserId || null,
+      "DELETE_REVIEW",
+      "Review",
+      id,
+      req.ip || req.socket.remoteAddress || undefined,
+      req.headers["user-agent"] || undefined
+    );
+
+    res.json({ success: true, message: "Review deleted successfully" });
+  } catch (error) {
+    console.error("Delete Review Error:", error);
+    res.status(500).json({ success: false, message: "Failed to delete review" });
   }
 };

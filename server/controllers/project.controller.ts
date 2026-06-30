@@ -1,6 +1,7 @@
 import { Response } from "express";
 import prisma from "../prisma";
 import { AuthRequest } from "../middlewares/auth.middleware";
+import { createAuditLog } from "../middlewares/logger.middleware";
 
 // Helper to convert title to slug with uniqueness
 const generateSlug = (title: string): string => {
@@ -403,5 +404,58 @@ export const deleteProject = async (req: AuthRequest, res: Response) => {
   } catch (error) {
     console.error("Delete Project Error:", error);
     res.status(500).json({ error: "Failed to delete project" });
+  }
+};
+
+export const patchProjectStatus = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    const currentUserId = req.user?.id;
+    const currentUserRole = req.user?.role;
+
+    if (currentUserRole !== "ADMIN" && currentUserRole !== "FACULTY") {
+      return res.status(403).json({ success: false, message: "Access denied. Only Faculty and Admins can update status." });
+    }
+
+    const project = await prisma.project.findUnique({
+      where: { id }
+    });
+
+    if (!project) {
+      return res.status(404).json({ success: false, message: "Project not found" });
+    }
+
+    const updatedProject = await prisma.project.update({
+      where: { id },
+      data: { status: status as any }
+    });
+
+    await prisma.notification.create({
+      data: {
+        userId: project.ownerId,
+        title: `Project Status: ${status}`,
+        message: `Your project "${project.title}" status has been updated to ${status}.`,
+        type: "REVIEW"
+      }
+    });
+
+    createAuditLog(
+      currentUserId || null,
+      `UPDATE_STATUS_${status}`,
+      "Project",
+      id,
+      req.ip || req.socket.remoteAddress || undefined,
+      req.headers["user-agent"] || undefined
+    );
+
+    res.json({
+      success: true,
+      message: `Project status updated to ${status} successfully`,
+      data: updatedProject
+    });
+  } catch (error) {
+    console.error("Patch Project Status Error:", error);
+    res.status(500).json({ success: false, message: "Failed to update project status" });
   }
 };

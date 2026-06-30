@@ -68,3 +68,35 @@ export const markNotificationsAsRead = async (req: AuthRequest, res: Response) =
     res.status(500).json({ error: "Failed to update notification state" });
   }
 };
+
+export const deleteNotification = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const { id } = req.params;
+
+    const existingNotification = await prisma.notification.findUnique({
+      where: { id }
+    });
+
+    if (!existingNotification) {
+      return res.status(404).json({ success: false, message: "Notification not found" });
+    }
+
+    if (existingNotification.userId !== userId) {
+      return res.status(403).json({ success: false, message: "Unauthorized access to notification" });
+    }
+
+    await prisma.notification.delete({
+      where: { id }
+    });
+
+    res.json({ success: true, message: "Notification deleted successfully" });
+  } catch (error) {
+    console.error("Delete Notification Error:", error);
+    res.status(500).json({ success: false, message: "Failed to delete notification" });
+  }
+};
